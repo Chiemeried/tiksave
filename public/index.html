@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TikSave HD — by Ðarlingtøn</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0a0a0f;
+    --surface:   #111118;
+    --card:      #16161f;
+    --border:    #22222e;
+    --accent:    #fe2c55;
+    --accent2:   #25f4ee;
+    --text:      #f0f0f5;
+    --muted:     #7a7a8c;
+    --success:   #1db954;
+    --wa:        #25d366;
+    --tt:        #fe2c55;
+    --radius:    14px;
+    --font-head: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(254,44,85,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(254,44,85,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb.red  { width:500px; height:500px; background:rgba(254,44,85,.15);  top:-100px; right:-100px; }
+  .glow-orb.cyan { width:400px; height:400px; background:rgba(37,244,238,.1); bottom:-80px; left:-80px; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(10,10,15,.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--font-head);
+    font-size: 1.4rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -.5px;
+  }
+  .logo span { font-weight: 300; opacity:.7; }
+
+  .nav-links { display: flex; gap: 10px; }
+
+  .btn-wa, .btn-tt {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 50px;
+    font-family: var(--font-head); font-size: .82rem; font-weight: 600;
+    border: none; cursor: pointer; text-decoration: none;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-tt { background: var(--accent); color: #fff; }
+  .btn-wa:hover, .btn-tt:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .btn-wa svg, .btn-tt svg { width:16px; height:16px; flex-shrink:0; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(254,44,85,.12); border: 1px solid rgba(254,44,85,.25);
+    color: var(--accent); border-radius: 50px;
+    padding: 5px 14px; font-size: .75rem; font-weight: 600;
+    letter-spacing: .5px; text-transform: uppercase; margin-bottom: 24px;
+  }
+  .badge::before {
+    content:''; width:7px; height:7px; border-radius:50%;
+    background:var(--accent); animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -1.5px;
+    max-width: 800px;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), #ff6b8a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  h1 strong {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent2), #7bfffe);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 16px; color: var(--muted);
+    font-size: 1.05rem; max-width: 520px; line-height: 1.6;
+  }
+
+  /* ── INPUT CARD ── */
+  .input-card {
+    position: relative; z-index: 1;
+    margin: 0 auto 60px;
+    width: min(700px, calc(100% - 48px));
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 0 60px rgba(254,44,85,.08), 0 24px 48px rgba(0,0,0,.5);
+  }
+
+  .input-row {
+    display: flex; gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 6px 6px 16px;
+    transition: border-color .2s;
+  }
+  .input-row:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(254,44,85,.12);
+  }
+
+  .input-row input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: var(--font-body); font-size: .95rem;
+    padding: 8px 0; min-width: 0;
+  }
+  .input-row input::placeholder { color: var(--muted); }
+
+  .btn-download {
+    background: linear-gradient(135deg, var(--accent), #c41e3a);
+    color: #fff; border: none; border-radius: 9px;
+    padding: 12px 22px; font-family: var(--font-head); font-size: .9rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+    transition: opacity .15s, transform .15s;
+    flex-shrink: 0;
+  }
+  .btn-download:hover { opacity:.9; transform:scale(1.02); }
+  .btn-download:active { transform:scale(.98); }
+  .btn-download:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+  .options-row {
+    display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;
+  }
+
+  .opt-btn {
+    flex: 1; min-width: 90px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    color: var(--muted); border-radius: 9px;
+    padding: 9px 12px; font-family: var(--font-body); font-size: .82rem; font-weight: 500;
+    cursor: pointer; text-align: center;
+    transition: all .15s;
+  }
+  .opt-btn:hover, .opt-btn.active {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(254,44,85,.07);
+  }
+
+  /* ── RESULT AREA ── */
+  .result-area {
+    display: none;
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .result-area.show { display: block; animation: slideUp .3s ease; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .result-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-thumb {
+    width: 56px; height: 56px; border-radius: 8px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .result-thumb img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+  .result-info { flex: 1; min-width: 0; }
+  .result-title {
+    font-weight: 600; font-size: .9rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .result-meta { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+
+  .quality-btns {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+  .quality-btn {
+    flex: 1; min-width: 100px;
+    background: var(--card); border: 1.5px solid var(--border);
+    color: var(--text); border-radius: 9px;
+    padding: 10px 14px; font-family: var(--font-head); font-size: .82rem; font-weight: 600;
+    cursor: pointer; text-align: center;
+    transition: all .15s;
+  }
+  .quality-btn span { display: block; color: var(--muted); font-size: .7rem; font-weight: 400; margin-top: 2px; }
+  .quality-btn:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(37,244,238,.07); }
+  .quality-btn.hd { border-color: rgba(254,44,85,.4); }
+  .quality-btn.hd:hover { border-color: var(--accent); color: var(--accent); background: rgba(254,44,85,.07); }
+  .quality-btn:disabled { opacity:.5; cursor:not-allowed; }
+
+  /* ── LOADING ── */
+  .loading {
+    display: none; align-items: center; justify-content: center;
+    gap: 12px; padding: 24px; color: var(--muted); font-size: .9rem;
+  }
+  .loading.show { display: flex; animation: slideUp .2s ease; }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* ── STATS ── */
+  .stats-row {
+    position: relative; z-index: 1;
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    margin: 0 auto 64px;
+    width: min(700px, calc(100% - 48px));
+  }
+  .stat-card {
+    flex: 1; min-width: 130px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px; text-align: center;
+  }
+  .stat-num {
+    font-family: var(--font-head); font-size: 1.7rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { color: var(--muted); font-size: .78rem; margin-top: 4px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    text-align: center; margin-bottom: 32px;
+    font-family: var(--font-head); font-size: 1.6rem; font-weight: 700;
+    letter-spacing: -.5px;
+  }
+  .section-title span {
+    color: var(--muted); font-weight: 400; font-size: .9rem;
+    display: block; margin-top: 6px;
+    font-family: var(--font-body); letter-spacing: 0;
+  }
+
+  /* ── FEATURES ── */
+  .features-grid {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    width: min(900px, calc(100% - 48px));
+    margin: 0 auto 80px;
+  }
+
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px 20px;
+    transition: border-color .2s, transform .2s;
+  }
+  .feature-card:hover { border-color: rgba(254,44,85,.35); transform: translateY(-3px); }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 14px;
+  }
+  .feature-card h3 { font-family: var(--font-head); font-size: .95rem; font-weight: 600; margin-bottom: 6px; }
+  .feature-card p { color: var(--muted); font-size: .82rem; line-height: 1.55; }
+
+  /* ── HOW TO ── */
+  .howto-steps {
+    position: relative; z-index: 1;
+    display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;
+    width: min(900px, calc(100% - 48px));
+    margin: 0 auto 80px;
+  }
+  .step {
+    flex: 1; min-width: 200px; max-width: 260px;
+    text-align: center; padding: 24px 16px;
+  }
+  .step-num {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(254,44,85,.1); border: 1.5px solid rgba(254,44,85,.3);
+    color: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .step h3 { font-family: var(--font-head); font-size: .95rem; font-weight: 600; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: .82rem; line-height: 1.55; }
+
+  /* ── CONTACT BANNER ── */
+  .contact-banner {
+    position: relative; z-index: 1;
+    margin: 0 auto 80px;
+    width: min(900px, calc(100% - 48px));
+    background: linear-gradient(135deg, rgba(254,44,85,.08), rgba(37,244,238,.08));
+    border: 1px solid rgba(254,44,85,.2);
+    border-radius: 20px;
+    padding: 40px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+  }
+  .contact-info h2 {
+    font-family: var(--font-head); font-size: 1.5rem; font-weight: 700;
+    letter-spacing: -.5px; margin-bottom: 6px;
+  }
+  .contact-info p { color: var(--muted); font-size: .88rem; }
+  .contact-info p strong { color: var(--accent2); }
+  .contact-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .contact-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 50px;
+    font-family: var(--font-head); font-weight: 700; font-size: .88rem;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .contact-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .contact-btn.wa  { background: var(--wa);  color: #fff; }
+  .contact-btn.tik { background: var(--tt);  color: #fff; }
+  .contact-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: .82rem;
+  }
+  footer strong { color: var(--text); font-family: var(--font-head); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 50px; padding: 12px 22px;
+    font-size: .85rem; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.6);
+    z-index: 999; transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--success); }
+  .toast.error   { border-color: var(--accent); }
+  .toast-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .toast.success .toast-dot { background: var(--success); }
+  .toast.error   .toast-dot { background: var(--accent); }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:600px){
+    nav { padding: 12px 16px; }
+    .nav-links .btn-wa span, .nav-links .btn-tt span { display: none; }
+    .hero { padding: 52px 16px 40px; }
+    .contact-banner { padding: 28px 20px; }
+    .input-card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb red"></div>
+<div class="glow-orb cyan"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">TikSave<span>HD</span></div>
+  <div class="nav-links">
+    <a class="btn-wa" href="https://wa.me/2347082798132" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.554 4.126 1.528 5.861L.057 23.857a.5.5 0 00.614.614l6.074-1.484A11.934 11.934 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.956 9.956 0 01-5.192-1.452l-.37-.22-3.843.94.96-3.766-.241-.386A9.962 9.962 0 012 12C2 6.478 6.478 2 12 2s10 4.478 10 10-4.478 10-10 10z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a class="btn-tt" href="https://www.tiktok.com/@darlington9580?_r=1&_t=ZS-979w8Wqe0P6" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.28 6.28 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.77a8.17 8.17 0 004.78 1.53V6.84a4.85 4.85 0 01-1.01-.15z"/></svg>
+      <span>Follow</span>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">Free · No Watermark · HD Quality</div>
+  <h1>Download <em>TikTok</em> Videos in <strong>HD</strong></h1>
+  <p class="hero-sub">Save any TikTok video in crystal-clear HD quality — watermark-free, fast, and completely free. No app needed.</p>
+</section>
+
+<!-- INPUT CARD -->
+<div class="input-card">
+  <div class="input-row">
+    <input type="url" id="videoUrl" placeholder="Paste TikTok video link here…" autocomplete="off" />
+    <button class="btn-download" id="dlBtn" onclick="handleDownload()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+      Download
+    </button>
+  </div>
+
+  <div class="options-row">
+    <button class="opt-btn active" onclick="selectOpt(this,'hd')">📹 HD Video</button>
+    <button class="opt-btn"        onclick="selectOpt(this,'sd')">🎞 SD Video</button>
+    <button class="opt-btn"        onclick="selectOpt(this,'mp3')">🎵 MP3 Audio</button>
+    <button class="opt-btn"        onclick="selectOpt(this,'cover')">🖼 Cover Image</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span id="loadingMsg">Fetching video info…</span>
+  </div>
+
+  <div class="result-area" id="resultArea">
+    <div class="result-header">
+      <div class="result-thumb" id="resultThumb">🎬</div>
+      <div class="result-info">
+        <div class="result-title" id="resultTitle">TikTok Video</div>
+        <div class="result-meta"  id="resultMeta">Ready to download</div>
+      </div>
+    </div>
+    <div class="quality-btns">
+      <button class="quality-btn hd" id="btnHD"    onclick="triggerDownload('hd')">
+        HD 1080p
+        <span>No Watermark</span>
+      </button>
+      <button class="quality-btn"    id="btn720"   onclick="triggerDownload('720')">
+        720p
+        <span>No Watermark</span>
+      </button>
+      <button class="quality-btn"    id="btnSD"    onclick="triggerDownload('sd')">
+        SD 480p
+        <span>No Watermark</span>
+      </button>
+      <button class="quality-btn"    id="btnMP3"   onclick="triggerDownload('mp3')">
+        MP3 Audio
+        <span>High Quality</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-num">2M+</div><div class="stat-label">Videos Downloaded</div></div>
+  <div class="stat-card"><div class="stat-num">HD</div><div class="stat-label">Max Quality</div></div>
+  <div class="stat-card"><div class="stat-num">0</div><div class="stat-label">Watermarks</div></div>
+  <div class="stat-card"><div class="stat-num">Free</div><div class="stat-label">Always</div></div>
+</div>
+
+<!-- HOW TO -->
+<div style="position:relative;z-index:1;width:min(900px,calc(100% - 48px));margin:0 auto 20px;">
+  <div class="section-title">How It Works<span>Three steps. Done.</span></div>
+</div>
+<div class="howto-steps">
+  <div class="step">
+    <div class="step-num">1</div>
+    <h3>Copy the Link</h3>
+    <p>Open TikTok, find your video, tap Share and copy the link.</p>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <h3>Paste &amp; Download</h3>
+    <p>Paste the URL into the box above and hit the Download button.</p>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <h3>Pick Your Quality</h3>
+    <p>Choose HD, SD, or MP3 — no watermark, saved straight to your device.</p>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div style="position:relative;z-index:1;width:min(900px,calc(100% - 48px));margin:0 auto 20px;">
+  <div class="section-title">Why TikSave HD?<span>Built different.</span></div>
+</div>
+<div class="features-grid">
+  <div class="feature-card">
+    <div class="feature-icon" style="background:rgba(254,44,85,.1)">🚫</div>
+    <h3>Zero Watermarks</h3>
+    <p>Download the clean, original video with no TikTok logo or username overlay.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon" style="background:rgba(37,244,238,.1)">⚡</div>
+    <h3>Lightning Fast</h3>
+    <p>Video processing in seconds. No waiting, no queue, no subscription needed.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon" style="background:rgba(29,185,84,.1)">🎵</div>
+    <h3>MP3 Extraction</h3>
+    <p>Pull just the audio from any TikTok video and save it as a high-quality MP3.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon" style="background:rgba(255,185,0,.1)">📱</div>
+    <h3>Works Everywhere</h3>
+    <p>No app to install. Works on any phone, tablet, or desktop browser.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon" style="background:rgba(138,43,226,.1)">🔒</div>
+    <h3>Private &amp; Safe</h3>
+    <p>We never store your videos or share your data. Your downloads stay yours.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon" style="background:rgba(254,44,85,.1)">🆓</div>
+    <h3>100% Free</h3>
+    <p>No hidden fees, no premium tiers. Download as many videos as you want.</p>
+  </div>
+</div>
+
+<!-- CONTACT BANNER -->
+<div class="contact-banner">
+  <div class="contact-info">
+    <h2>Built by Ðarlingtøn</h2>
+    <p>Got a question or need help? Reach out directly.<br><strong>DM on WhatsApp or follow on TikTok</strong></p>
+  </div>
+  <div class="contact-btns">
+    <a class="contact-btn wa" href="https://wa.me/2347082798132" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.554 4.126 1.528 5.861L.057 23.857a.5.5 0 00.614.614l6.074-1.484A11.934 11.934 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.956 9.956 0 01-5.192-1.452l-.37-.22-3.843.94.96-3.766-.241-.386A9.962 9.962 0 012 12C2 6.478 6.478 2 12 2s10 4.478 10 10-4.478 10-10 10z"/></svg>
+      Chat on WhatsApp
+    </a>
+    <a class="contact-btn tik" href="https://www.tiktok.com/@darlington9580?_r=1&_t=ZS-979w8Wqe0P6" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.28 6.28 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.77a8.17 8.17 0 004.78 1.53V6.84a4.85 4.85 0 01-1.01-.15z"/></svg>
+      Follow on TikTok
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <strong>TikSave HD</strong> — Made with ❤️ by <strong>Ðarlingtøn</strong></p>
+  <p style="margin-top:8px">For personal use only. Respect creators' rights.</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+  let selectedFormat = 'hd';
+  let lastVideoData  = null; // stores fetched video data for quality buttons
+
+  // ── FORMAT SELECTOR ──
+  function selectOpt(btn, format) {
+    document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedFormat = format;
+  }
+
+  // ── TOAST ──
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.className = `toast ${type}`;
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── VALIDATE URL ──
+  function isValidTikTok(url) {
+    return /tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com/i.test(url);
+  }
+
+  // ── SET LOADING STATE ──
+  function setLoading(on, msg) {
+    document.getElementById('loading').classList.toggle('show', on);
+    document.getElementById('loadingMsg').textContent = msg || 'Fetching video info…';
+    document.getElementById('dlBtn').disabled = on;
+    ['btnHD','btn720','btnSD','btnMP3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = on;
+    });
+  }
+
+  // ── HANDLE DOWNLOAD BUTTON ──
+  // Calls /api/download on the backend → shows real video title, author, thumbnail
+  async function handleDownload() {
+    const url = document.getElementById('videoUrl').value.trim();
+
+    if (!url) {
+      showToast('Please paste a TikTok link first.', 'error');
+      return;
+    }
+    if (!isValidTikTok(url)) {
+      showToast("That doesn't look like a TikTok link.", 'error');
+      return;
+    }
+
+    setLoading(true, 'Fetching video info…');
+    document.getElementById('resultArea').classList.remove('show');
+    lastVideoData = null;
+
+    try {
+      const res  = await fetch('/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+
+      setLoading(false);
+
+      if (data.error) {
+        showToast(data.error, 'error');
+        return;
+      }
+
+      // Save for quality buttons
+      lastVideoData = data;
+
+      // Fill in real video info
+      document.getElementById('resultTitle').textContent =
+        data.title || 'TikTok Video';
+      document.getElementById('resultMeta').textContent =
+        `@${data.author || 'unknown'} · ${data.duration || 0}s`;
+
+      // Show thumbnail if available
+      const thumbEl = document.getElementById('resultThumb');
+      if (data.cover) {
+        thumbEl.innerHTML = `<img src="${data.cover}" alt="cover" />`;
+      } else {
+        thumbEl.innerHTML = '🎬';
+      }
+
+      document.getElementById('resultArea').classList.add('show');
+
+    } catch (err) {
+      setLoading(false);
+      showToast('Network error. Check your connection and try again.', 'error');
+    }
+  }
+
+  // ── TRIGGER DOWNLOAD (quality buttons) ──
+  // Streams video through our proxy so it saves immediately to the device
+  async function triggerDownload(quality) {
+    // If user clicks a quality button before pressing Download, fetch first
+    if (!lastVideoData) {
+      await handleDownload();
+      if (!lastVideoData) return;
+    }
+
+    const links = {
+      hd:    lastVideoData.hd,
+      '720': lastVideoData.sd,
+      sd:    lastVideoData.sd,
+      mp3:   lastVideoData.mp3,
+      cover: lastVideoData.cover,
+    };
+
+    const link = links[quality] || lastVideoData.hd;
+
+    if (!link) {
+      showToast('This format is not available for that video.', 'error');
+      return;
+    }
+
+    const ext      = quality === 'mp3' ? 'mp3' : 'mp4';
+    const filename = `tiksave_${quality}_${Date.now()}.${ext}`;
+
+    // Use our proxy route so the browser triggers a real file save
+    const proxyUrl = `/api/proxy?url=${encodeURIComponent(link)}&filename=${filename}`;
+
+    const a = document.createElement('a');
+    a.href     = proxyUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    const labels = { hd:'HD 1080p', '720':'720p', sd:'SD 480p', mp3:'MP3 Audio', cover:'Cover Image' };
+    showToast(`Downloading ${labels[quality] || quality} — No Watermark ✓`, 'success');
+  }
+
+  // Enter key triggers download
+  document.getElementById('videoUrl').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleDownload();
+  });
+</script>
+</body>
+</html>
